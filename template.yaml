@@ -34,11 +34,16 @@ Resources:
         AllowMethods: "'GET,OPTIONS'"
 
   # ── Lambda Functions ─────────────────────────────────────────────────────────
+  #
+  # CodeUri: . (project root) gives esbuild access to both functions/shared/ and
+  # src/generated/prisma/ without either being "outside" the CodeUri boundary.
+  # EntryPoints and Handler paths are relative to the project root.
+  #
   GetFooFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: functions/getFoo/
-      Handler: index.handler
+      CodeUri: .
+      Handler: functions/getFoo/index.handler
       Events:
         GetFoo:
           Type: Api
@@ -52,7 +57,7 @@ Resources:
         Minify: false
         Target: es2022
         Sourcemap: true
-        EntryPoints: [index.ts]
+        EntryPoints: [functions/getFoo/index.ts]
         External:
           - '@prisma/client'
           - '@prisma/adapter-pg'
@@ -61,8 +66,8 @@ Resources:
   GetAuthorsFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: functions/getAuthors/
-      Handler: index.handler
+      CodeUri: .
+      Handler: functions/getAuthors/index.handler
       Events:
         GetAuthors:
           Type: Api
@@ -76,7 +81,7 @@ Resources:
         Minify: false
         Target: es2022
         Sourcemap: true
-        EntryPoints: [index.ts]
+        EntryPoints: [functions/getAuthors/index.ts]
         External:
           - '@prisma/client'
           - '@prisma/adapter-pg'
@@ -85,8 +90,8 @@ Resources:
   GetAuthorByIdFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: functions/getAuthorById/
-      Handler: index.handler
+      CodeUri: .
+      Handler: functions/getAuthorById/index.handler
       Events:
         GetAuthorById:
           Type: Api
@@ -100,7 +105,7 @@ Resources:
         Minify: false
         Target: es2022
         Sourcemap: true
-        EntryPoints: [index.ts]
+        EntryPoints: [functions/getAuthorById/index.ts]
         External:
           - '@prisma/client'
           - '@prisma/adapter-pg'
