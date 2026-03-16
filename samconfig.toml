@@ -1,0 +1,17 @@
+version = 0.1
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.local_start_api.parameters]
+env_vars = "env.json"
+warm_containers = "EAGER"
+
+[default.deploy.parameters]
+stack_name = "rct-przab-sam"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+# Override DATABASE_URL at deploy time:
+# parameter_overrides = "DatabaseUrl=postgresql://..."

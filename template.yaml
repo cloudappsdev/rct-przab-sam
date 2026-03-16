@@ -1,0 +1,121 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: rct-przab-sam - Authors & Books API
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        DATABASE_URL: !Ref DatabaseUrl
+        NODE_ENV: !Ref NodeEnv
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    Description: PostgreSQL connection string (e.g. postgresql://user:pass@host:5432/db)
+  NodeEnv:
+    Type: String
+    Default: production
+    AllowedValues: [development, production]
+
+Resources:
+
+  # ── API Gateway ──────────────────────────────────────────────────────────────
+  PrzabApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: api
+      Cors:
+        AllowOrigin: "'*'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowMethods: "'GET,OPTIONS'"
+
+  # ── Lambda Functions ─────────────────────────────────────────────────────────
+  GetFooFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/getFoo/
+      Handler: index.handler
+      Events:
+        GetFoo:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrzabApi
+            Path: /foo
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        EntryPoints: [index.ts]
+        External:
+          - '@prisma/client'
+          - '@prisma/adapter-pg'
+          - pg
+
+  GetAuthorsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/getAuthors/
+      Handler: index.handler
+      Events:
+        GetAuthors:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrzabApi
+            Path: /authors
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        EntryPoints: [index.ts]
+        External:
+          - '@prisma/client'
+          - '@prisma/adapter-pg'
+          - pg
+
+  GetAuthorByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/getAuthorById/
+      Handler: index.handler
+      Events:
+        GetAuthorById:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrzabApi
+            Path: /authors/{id}
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        EntryPoints: [index.ts]
+        External:
+          - '@prisma/client'
+          - '@prisma/adapter-pg'
+          - pg
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${PrzabApi}.execute-api.${AWS::Region}.amazonaws.com/api"
+  GetFooFunction:
+    Description: GetFoo Lambda ARN
+    Value: !GetAtt GetFooFunction.Arn
+  GetAuthorsFunction:
+    Description: GetAuthors Lambda ARN
+    Value: !GetAtt GetAuthorsFunction.Arn
+  GetAuthorByIdFunction:
+    Description: GetAuthorById Lambda ARN
+    Value: !GetAtt GetAuthorByIdFunction.Arn

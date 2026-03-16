@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 /src/generated/prisma
+
+# SAM build output
+.aws-sam/
+
+# Local SAM env vars (contains credentials)
+env.json
